@@ -1,0 +1,7 @@
+# Codebase context
+
+## Utility
+
+- [`PhyKAN_Util.py`](./PhyKAN_Util.py) is the earlier implementation, retained as a historical reference and used by [`Speed_comparison/ForwardKinematics_model_comparison.py`](./Speed_comparison/ForwardKinematics_model_comparison.py) to benchmark legacy code against v2. Treat it as context for implementation evolution, not the default for new work. It has a different API from v2 and includes thresholding and robot-kinematics-specific helpers that v2 does not provide.
+- [`PhyKAN_Util_v2.py`](./PhyKAN_Util_v2.py) defines the main reusable `PhyKAN_v2` filter-network module, also used by the SAC utilities and the forward-kinematics comparison. It computes edge responses and sums them into node inputs, with continuous or lookup-discretised filter responses. Lookup arrays are supplied at construction. `forward(Xin, discrete=False, return_edges=False)` returns per-layer node activations and can also return edge activations; `train(Xin, Yin, ...)` performs an optimisation step. Its custom `train` method is not fully interchangeable with PyTorch’s standard `train(mode=...)` API.
+- [`Soft_Actor_Critic/PhyKAN_Util_v2_SAC.py`](./Soft_Actor_Critic/PhyKAN_Util_v2_SAC.py) composes `PhyKAN_v2` into a SAC agent: a Gaussian policy actor, twin online critics and twin target critics, update methods, and `EfficientReplayBuffer`. SAC experiment and test scripts use these classes. Start here for reinforcement-learning integration; use `PhyKAN_Util_v2.py` for the underlying filter model.
