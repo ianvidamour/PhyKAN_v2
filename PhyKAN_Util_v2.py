@@ -53,6 +53,9 @@ class PhyKAN_v2(nn.Module):
     def sig(self, x):
         # Fix: Changed to lowercase 'sigmoid' to avoid class instantiation error
         return torch.sigmoid(x/self.sigmoid_s)
+
+    def gain_from_params(self, bounded_params):
+        return 2.0 * (bounded_params[:, :, :, 0].unsqueeze(0) - 0.5)
         
     def band_pass_discrete(self, Xin, params, mask):
         # Bound parameters
@@ -61,7 +64,7 @@ class PhyKAN_v2(nn.Module):
         prefreq = torch.pow(10.0, self.encode_alpha + self.encode_beta * Xin).unsqueeze(-1).unsqueeze(-1)
         freq = (4e6/np.pi)*torch.arctan((np.pi*prefreq)/4e6)
         # Allow bounded gains to be both positive and negative
-        gain = 3*(bounded_params[:,:,:, 0].unsqueeze(0)-0.5)
+        gain = self.gain_from_params(bounded_params)
         gain[gain==0]=0.01
         # Pass through discretisation to maintain backprop (straight-through estimator)
         discretised_gain = gain + gain.round(decimals=2).detach() - gain.detach()
@@ -110,7 +113,7 @@ class PhyKAN_v2(nn.Module):
         prefreq = torch.pow(10.0, self.encode_alpha + self.encode_beta * Xin).unsqueeze(-1).unsqueeze(-1)
         freq = (4e6/np.pi)*torch.arctan((np.pi*prefreq)/4e6)
         # Map to filter parameters
-        gain = 3*(bounded_params[:,:,:, 0].unsqueeze(0)-0.5)
+        gain = self.gain_from_params(bounded_params)
         fc_low = 10**(self.filter_alpha + self.filter_beta * bounded_params[:, :, :, 1])
         fc_high = 10**(self.filter_alpha + self.filter_beta * bounded_params[:, :, :, 2])
         # Refactored forward pass to avoid complex numbers

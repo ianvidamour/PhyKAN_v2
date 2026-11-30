@@ -28,6 +28,14 @@ Compared to the original legacy implementation, `PhyKAN_v2` introduces several c
 
 ---
 
+## VS Code Interactive Plots and Variables
+
+The workspace recommends the Microsoft Python and Jupyter extensions. In a Python file, add `# %%` cell markers and run cells with **Shift+Enter**, or use **Jupyter: Run Current File in Python Interactive Window** from the Command Palette. VS Code keeps an Interactive window per Python file, so each file's outputs and variables remain together.
+
+Plots appear in the Interactive window; double-click a plot to open the Plot Viewer, where plots from the current session can be navigated and exported. Use the **Variables** button in the Interactive window toolbar to inspect the session's variables, including their types and sizes; double-click supported variables to open them in the Data Viewer. Select a Python environment with Jupyter installed when prompted.
+
+---
+
 ## Core Architecture & API
 
 The network maps an input tensor to frequency space and applies simulated band-pass filter properties (gains and cutoff frequencies) along its edges.
